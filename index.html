@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sabarimala Virtual-Q Watch</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛕</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🛕 Sabarimala Virtual-Q Watch</h1>
+    <p class="sub">Checks the darshan summary on a timer and sends the result to Telegram. It runs only while this tab is open.</p>
+  </header>
+
+  <main>
+    <section class="card timer">
+      <div class="status" id="status" data-tone="idle">Not checked yet</div>
+      <div class="countdown-row">
+        <div>
+          <div class="label" id="next-label">Next check in</div>
+          <div class="countdown" id="countdown">--:--</div>
+        </div>
+        <div class="buttons">
+          <button id="toggle" class="primary">Start auto-run</button>
+          <button id="check-now">Check now</button>
+        </div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </section>
+
+    <section class="card" id="result-card">
+      <h2>Latest result</h2>
+      <div id="result"><p class="muted">No data yet. Press <b>Check now</b>.</p></div>
+    </section>
+
+    <section class="card">
+      <details id="settings-box">
+        <summary><h2>Settings</h2></summary>
+        <p class="warn">Tokens are stored only in this browser (localStorage). Never put them in the repository: anyone can read a GitHub Pages site.</p>
+        <form id="settings" autocomplete="off">
+          <fieldset>
+            <legend>Decodo (fetches the Sabarimala API from India)</legend>
+            <label>API token <input type="password" name="decodoToken" required></label>
+            <label>Geo <input name="decodoGeo" placeholder="India"></label>
+            <label>Locale <input name="decodoLocale" placeholder="ml-in"></label>
+            <label>Summary URL <input name="summaryUrl" type="url"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Telegram</legend>
+            <label class="check"><input type="checkbox" name="telegramEnabled"> Send messages to Telegram</label>
+            <label>Bot token <input type="password" name="tgToken"></label>
+            <label>Chat ID <input name="tgChat"></label>
+            <label class="check"><input type="checkbox" name="listenButton"> Answer the “Get fresh update now” button
+              <small>Turn this off if <code>darshan_bot.py</code> is still running: Telegram allows only one listener.</small></label>
+            <label class="check"><input type="checkbox" name="deleteOld"> Delete old messages (status 30 min, slot cards 12 h, 405 notices 5 min)</label>
+          </fieldset>
+          <fieldset>
+            <legend>Schedule</legend>
+            <label>Watched date <input type="date" name="specialDate"></label>
+            <label>Check every (minutes) <input type="number" name="intervalMin" min="1" max="120"></label>
+            <label>Send a “no slot” status every (minutes) <input type="number" name="heartbeatMin" min="1" max="1440"></label>
+            <label>Retry after HTTP 405 (seconds) <input type="number" name="retrySec" min="15" max="600"></label>
+            <label class="check"><input type="checkbox" name="browserAlerts"> Browser notification and sound when a slot opens</label>
+            <label class="check"><input type="checkbox" name="wakeLock"> Keep the screen awake while auto-run is on</label>
+          </fieldset>
+          <div class="buttons">
+            <button type="submit" class="primary">Save settings</button>
+            <button type="button" id="test-telegram">Send test message</button>
+            <button type="button" id="reset-state" class="danger">Forget sent messages</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Log</h2>
+      <ol id="log" class="log"></ol>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

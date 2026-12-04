@@ -1,0 +1,112 @@
+:root {
+  --bg: #f6f3ee;
+  --card: #fff;
+  --ink: #1d1b18;
+  --muted: #6b655c;
+  --line: #e4ded4;
+  --accent: #b5541c;
+  --green: #0e803a;
+  --gold: #b88407;
+  --red: #b42318;
+  --navy: #122456;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15130f;
+    --card: #1f1c17;
+    --ink: #f1ece4;
+    --muted: #a39b8e;
+    --line: #36312a;
+    --accent: #f08a4b;
+    --green: #3ccf75;
+    --gold: #f1c040;
+    --red: #ff6b5e;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+header, main { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 28px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 0 0 12px; display: inline-block; }
+.sub, .muted { color: var(--muted); margin: 0 0 18px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.status {
+  font-weight: 700;
+  font-size: 1.25rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+.status[data-tone="open"] { background: color-mix(in srgb, var(--green) 20%, transparent); color: var(--green); }
+.status[data-tone="other"] { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--gold); }
+.status[data-tone="error"] { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+.countdown-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.label { color: var(--muted); font-size: .85rem; }
+.countdown { font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.meta { color: var(--muted); font-size: .85rem; margin-top: 10px; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+  font: inherit;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: progress; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { color: var(--red); }
+.dates { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.dates dt { color: var(--muted); }
+.dates dd { margin: 0; }
+.pill {
+  display: inline-block;
+  padding: 1px 8px;
+  margin: 2px 4px 2px 0;
+  border-radius: 999px;
+  font-size: .85rem;
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.pill.open { background: color-mix(in srgb, var(--green) 22%, transparent); color: var(--green); font-weight: 600; }
+.pill.watch { outline: 2px solid var(--green); }
+details summary { cursor: pointer; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary h2::after { content: " ▸"; color: var(--muted); }
+details[open] summary h2::after { content: " ▾"; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; padding: 10px 14px 4px; }
+legend { color: var(--muted); font-size: .85rem; padding: 0 4px; }
+label { display: grid; gap: 3px; margin-bottom: 10px; font-size: .9rem; }
+label.check { display: block; }
+label small { display: block; color: var(--muted); margin-left: 22px; }
+input:not([type="checkbox"]) {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  width: 100%;
+}
+.warn { color: var(--red); font-size: .88rem; }
+.log { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.log li { border-bottom: 1px dashed var(--line); padding: 3px 0; white-space: pre-wrap; }
+.log li.error { color: var(--red); }
+.log li.good { color: var(--green); }
+code { font-size: .85em; }
