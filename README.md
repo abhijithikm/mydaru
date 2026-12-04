@@ -35,6 +35,35 @@ timers in background tabs, so a check can run up to about a minute late. Turn on
 tab visible. Don't run it at the same time as the systemd `darshan-watch.timer`, or you will get duplicate messages.
 Turn on the Telegram button option only after stopping `darshan-bot.service`.
 
+## Run 24/7 with GitHub Actions
+
+`.github/workflows/darshan-watch.yml` runs `runner/watch.js` on GitHub's servers, with no browser needed.
+Each run loops for about 5 h 40 min and checks every 5 minutes. An hourly schedule queues the next run, so the
+next one starts as soon as the current one ends. Sent-message IDs (used to delete old messages) are kept
+in the Actions cache between runs.
+
+Setup, under **repo Settings → Secrets and variables → Actions**:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `DECODO_API_TOKEN` | Decodo token |
+| Secret | `TELEGRAM_BOT_TOKEN` | Bot token |
+| Secret | `TELEGRAM_CHAT_ID` | Chat ID |
+| Variable (optional) | `DARSHAN_SPECIAL_DATE` | e.g. `2026-12-11` |
+| Variable (optional) | `INTERVAL_MIN` / `HEARTBEAT_MIN` | default `5` / `15` |
+| Variable (optional) | `LISTEN_BUTTON` | `1` to answer "Get fresh update now" (stop `darshan-bot.service` first) |
+
+Then go to **Actions → Darshan watch → Run workflow** to start it right away. To stop it, disable the workflow there.
+
+While Actions is running, don't also use auto-run in the web page or the systemd timer, or every message arrives
+twice. The web page still works for a manual **Check now**.
+
+Notes: GitHub pauses scheduled workflows in a public repo after 60 days with no commits. Running a non-CI
+bot on Actions may go against GitHub's Actions terms, so GitHub could disable it.
+
+Run the same watcher locally: `DECODO_API_TOKEN=… TELEGRAM_BOT_TOKEN=… TELEGRAM_CHAT_ID=… node runner/watch.js`
+(one check), or add `RUN_MINUTES=60` to loop.
+
 ## Tests
 
 ```bash

@@ -1,0 +1,60 @@
+name: Darshan watch
+
+# Each run loops for ~5h40m, checking every 5 minutes. The hourly schedule
+# queues the next run (concurrency keeps one running + one waiting), so a new
+# run starts as soon as the current one ends, and a crashed run is replaced
+# within the hour.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      force_alert:
+        description: "Send the Telegram status on the first check"
+        type: boolean
+        default: true
+
+concurrency:
+  group: darshan-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: darshan-state-${{ github.run_id }}
+          restore-keys: darshan-state-
+
+      - name: Watch
+        run: node runner/watch.js
+        env:
+          DECODO_API_TOKEN: ${{ secrets.DECODO_API_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DARSHAN_SPECIAL_DATE: ${{ vars.DARSHAN_SPECIAL_DATE }}
+          INTERVAL_MIN: ${{ vars.INTERVAL_MIN || '5' }}
+          HEARTBEAT_MIN: ${{ vars.HEARTBEAT_MIN || '15' }}
+          LISTEN_BUTTON: ${{ vars.LISTEN_BUTTON || '0' }}
+          RUN_MINUTES: "340"
+          FORCE_ALERT: ${{ inputs.force_alert && '1' || '0' }}
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: darshan-state-${{ github.run_id }}-${{ github.run_attempt }}

@@ -1,0 +1,1 @@
+{ "name": "darshan-watch", "private": true, "type": "module", "scripts": { "test": "node --test tests/", "watch": "node runner/watch.js" } }
