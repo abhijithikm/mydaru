@@ -17,7 +17,8 @@ const LOCALE = env("DECODO_LOCALE", "ml-in");
 const INTERVAL_MS = Number(env("INTERVAL_MIN", "5")) * 60_000;
 const HEARTBEAT_MS = Number(env("HEARTBEAT_MIN", "15")) * 60_000;
 const RETRY_MS = Number(env("RETRY_SEC", "60")) * 1000;
-const RUN_MS = Number(env("RUN_MINUTES", "0")) * 60_000; // 0 = one check and exit
+const RUN_RAW = env("RUN_MINUTES", "0"); // 0 = one check and exit, "forever" = never stop
+const RUN_MS = RUN_RAW === "forever" ? Infinity : Number(RUN_RAW) * 60_000;
 const LISTEN = env("LISTEN_BUTTON") === "1";
 const DELETE_OLD = env("DELETE_OLD", "1") === "1";
 const STATE_FILE = env("STATE_FILE", "state/darshan.json");
@@ -249,7 +250,7 @@ async function main() {
   }
   if (!telegramOn) log("Warning: Telegram token or chat ID missing; messages are only logged");
   const deadline = Date.now() + RUN_MS;
-  log(`Watching ${SPECIAL_DATE}; every ${INTERVAL_MS / 60000} min${RUN_MS ? ` until ${new Date(deadline).toISOString()}` : " (once)"}`);
+  log(`Watching ${SPECIAL_DATE}; every ${INTERVAL_MS / 60000} min${RUN_MS === Infinity ? " (forever)" : RUN_MS ? ` until ${new Date(deadline).toISOString()}` : " (once)"}`);
   if (LISTEN && telegramOn) await tg("deleteWebhook", new URLSearchParams({ drop_pending_updates: "false" })).catch(() => {});
 
   let force = env("FORCE_ALERT") === "1";
